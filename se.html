@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Document</title>
+</head>
+<body>
+	
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<section class="luxury-services">
+    <div class="container">
+        <div class="luxury-header">
+            <span class="gold-tag">Our Offerings [cite: 4]</span>
+            <h2 class="gold-title">Comprehensive Business Solutions</h2>
+            <div class="luxury-divider">
+                <span class="line navy-line"></span>
+                <span class="dot-red"></span>
+                <span class="line red-line"></span>
+            </div>
+        </div>
+
+        <nav class="luxury-nav">
+            <button class="nav-item active" onclick="filterLuxury('start', this)">Start Business [cite: 5]</button>
+            <button class="nav-item" onclick="filterLuxury('manage', this)">Manage Business [cite: 6]</button>
+            <button class="nav-item" onclick="filterLuxury('protect', this)">Protect Business [cite: 7]</button>
+        </nav>
+
+        <div id="luxury-grid" class="luxury-grid">
+            </div>
+    </div>
+</section>
+
+<style>
+    :root {
+        --deep-navy: #050a12;
+        --alliance-red: #d30a11;
+        --card-light: #ffffff;
+        --text-dark: #1a1a1a;
+    }
+
+    /* Section Styling - Dark Professional Background */
+    .luxury-services {
+        padding: 100px 5%;
+        background: radial-gradient(circle at top, #0c1524 0%, var(--deep-navy) 100%);
+        font-family: 'Segoe UI', Roboto, Helvetica, sans-serif;
+        color: #fff;
+        min-height: 800px;
+    }
+
+    .container { max-width: 1300px; margin: 0 auto; }
+
+    .luxury-header { text-align: center; margin-bottom: 50px; }
+    .gold-tag { color: #c5a059; text-transform: uppercase; letter-spacing: 4px; font-size: 0.85rem; font-weight: 700; }
+    .gold-title { font-size: 3rem; margin: 15px 0; color: #fff; font-weight: 800; }
+    
+    .luxury-divider { display: flex; align-items: center; justify-content: center; gap: 15px; }
+    .line { width: 80px; height: 3px; border-radius: 2px; }
+    .navy-line { background: #fff; opacity: 0.3; }
+    .red-line { background: var(--alliance-red); }
+    .dot-red { width: 8px; height: 8px; background: var(--alliance-red); border-radius: 50%; }
+
+    /* Navigation Styling */
+    .luxury-nav { display: flex; justify-content: center; gap: 15px; margin-bottom: 70px; flex-wrap: wrap; }
+    .nav-item {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 15px 35px;
+        color: #fff;
+        cursor: pointer;
+        transition: 0.4s ease;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .nav-item.active, .nav-item:hover {
+        background: var(--alliance-red);
+        border-color: var(--alliance-red);
+        box-shadow: 0 10px 20px rgba(211, 10, 17, 0.3);
+    }
+
+    /* Grid and Light Cards */
+    .luxury-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+    }
+
+    .luxury-card {
+        background: var(--card-light);
+        color: var(--text-dark);
+        padding: 40px 30px;
+        height: 380px;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        border-left: 5px solid var(--deep-navy);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .card-icon {
+        font-size: 2.5rem;
+        color: var(--deep-navy);
+        margin-bottom: 25px;
+        transition: 0.3s;
+    }
+
+    .luxury-card h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 15px; text-transform: uppercase; line-height: 1.2; }
+    .card-desc { font-size: 1rem; color: #555; line-height: 1.6; }
+
+    /* Hover Reveal (Accenture Style) */
+    .card-hover-overlay {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: var(--deep-navy);
+        padding: 40px 30px;
+        color: #fff;
+        transform: translateY(100%); /* Initial state: Hidden below */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        z-index: 10;
+    }
+
+    .card-hover-overlay p { font-size: 0.95rem; margin-bottom: 20px; color: #ccc; line-height: 1.6; }
+    .deliverables-list { list-style: none; padding: 0; margin: 0; }
+    .deliverables-list li { font-size: 0.85rem; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .deliverables-list li::before { content: ''; width: 12px; height: 2px; background: var(--alliance-red); }
+
+    .luxury-card:hover { border-left-color: var(--alliance-red); }
+</style>
+
+<script>
+const serviceData = {
+    start: [
+        { title: "Company Formation [cite: 8]", desc: "Providing entrepreneurs a smooth, confident beginning [cite: 25].", long: "We handle legal, financial, and operational foundations so you can focus on growth [cite: 26].", list: ["PVT LTD / LLP Formation [cite: 32, 33]", "MOA & AOA [cite: 60]", "COI [cite: 59]"], icon: "fa-building" },
+        { title: "GST Registration [cite: 9]", desc: "Mandatory tax registration for business existence proof [cite: 69].", long: "Verification of ITC claims, reconciliations, and departmental scrutiny readiness [cite: 186, 195].", list: ["GST Certificate [cite: 49]", "HSN/SAC Mapping [cite: 108]", "Address Proof [cite: 78]"], icon: "fa-receipt" },
+        { title: "MSME Registration [cite: 10]", desc: "Unlock subsidies and protection under the MSME Act [cite: 68].", long: "Interest subsidies and collateral-free loan benefits for small enterprises [cite: 10, 68].", list: ["Udyam Certificate ", "Interest Subsidies [cite: 68]", "Statutory Benefits [cite: 63]"], icon: "fa-shield-halved" },
+        { title: "Shop Act / Food Licence [cite: 11]", desc: "Statutory licenses required for industry-specific proof [cite: 70].", long: "Ensuring local authority compliance for establishment safety and labour rules [cite: 199].", list: ["FSSAI License [cite: 55]", "Shop Act License [cite: 62]", "Local Clearances [cite: 120]"], icon: "fa-utensils" }
+    ],
+    manage: [
+        { title: "Accounting & ITR [cite: 12]", desc: "Expert financial structure management for scalability [cite: 144].", long: "Review of books, deductions, TDS, and ledger trails for scrutiny readiness [cite: 188, 198].", list: ["Transaction Audits [cite: 146]", "Income Tax Filings [cite: 144]", "Scrutiny Readiness [cite: 198]"], icon: "fa-chart-line" },
+        { title: "RoC Fillings [cite: 14]", desc: "Independent validation of company law compliance [cite: 133].", long: "Verification of statutory registers, Director KYC, and annual financial returns [cite: 14, 133].", list: ["Annual Returns [cite: 133]", "Director KYC [cite: 14]", "AOC-4 & MGT-7 [cite: 14]"], icon: "fa-file-signature" },
+        { title: "PF & ESIC Fillings [cite: 15]", desc: "Managing labour, safety, and establishment compliance [cite: 199].", long: "Simulated labour inspections to identify missing forms and procedural lapses [cite: 199].", list: ["Monthly PF Returns [cite: 142]", "ESIC Filings [cite: 142]", "PT Management [cite: 142]"], icon: "fa-users-gear" },
+        { title: "GST & TDS Fillings [cite: 16]", desc: "Detecting mismatches and hidden liabilities [cite: 186].", long: "ITC reconciliation to identify classification errors and documentation gaps .", list: ["GSTR-1 & 3B ", "TDS/TCS Review [cite: 198]", "Reconciliations "], icon: "fa-calculator" }
+    ],
+    protect: [
+        { title: "Audits [cite: 17]", desc: "Unbiased evaluations that validate operational accuracy [cite: 171].", long: "Identify leakages, inefficiencies, and policy non-adherence through independent review [cite: 190].", list: ["Third Party Audits [cite: 170]", "Systems Integrity [cite: 190]", "Credential Checks [cite: 180]"], icon: "fa-clipboard-check" },
+        { title: "Second Opinion [cite: 18]", desc: "Expert cross-review for risk-free validation [cite: 177].", long: "Analyze tax impact of proposed deals and identify hidden risks in documentation [cite: 210].", list: ["GST Recheck [cite: 205]", "Assessment Review [cite: 207]", "Transaction Structuring [cite: 210]"], icon: "fa-magnifying-glass-chart" },
+        { title: "Mock Drills [cite: 19]", desc: "Simulated tax audits to face inspections confidently [cite: 174].", long: "Train staff for officer queries and scrutiny expectations without penalties [cite: 195, 196].", list: ["GST Mock Drills [cite: 194]", "Income Tax Scrutiny [cite: 197]", "Factory Act Drills [cite: 199]"], icon: "fa-user-shield" },
+        { title: "Balance Sheets [cite: 20]", desc: "Structuring to detect leakages and strengthen governance [cite: 190].", long: "Evaluating internal controls, financial discipline, and operational deep dives [cite: 189, 192].", list: ["Gap Identification [cite: 180]", "Governance Support [cite: 190]", "Strategic Planning [cite: 193]"], icon: "fa-briefcase" }
+    ]
+};
+
+function filterLuxury(cat, btn) {
+    const grid = document.getElementById('luxury-grid');
+    const btns = document.querySelectorAll('.nav-item');
+    btns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    grid.innerHTML = '';
+    serviceData[cat].forEach((s, i) => {
+        const listItems = s.list.map(li => `<li>${li}</li>`).join('');
+        grid.innerHTML += `
+            <div class="luxury-card" onmouseenter="cardEnter(this)" onmouseleave="cardLeave(this)">
+                <div class="card-initial">
+                    <i class="fa-solid ${s.icon} card-icon"></i>
+                    <h3>${s.title}</h3>
+                    <p class="card-desc">${s.desc}</p>
+                </div>
+                <div class="card-hover-overlay">
+                    <p>${s.long}</p>
+                    <ul class="deliverables-list">${listItems}</ul>
+                </div>
+            </div>
+        `;
+    });
+
+    // GSAP Staggered Fade In for new cards
+    gsap.from(".luxury-card", {
+        opacity: 0,
+        y: 30,
+        stagger: 0.1,
+        duration: 0.6,
+        ease: "power2.out"
+    });
+}
+
+// GSAP Hover Logic
+function cardEnter(el) {
+    const overlay = el.querySelector('.card-hover-overlay');
+    gsap.to(overlay, {
+        y: 0,
+        duration: 0.4,
+        ease: "power2.out"
+    });
+}
+
+function cardLeave(el) {
+    const overlay = el.querySelector('.card-hover-overlay');
+    gsap.to(overlay, {
+        y: "100%",
+        duration: 0.4,
+        ease: "power2.in"
+    });
+}
+
+// Initialize
+document.addEventListener("DOMContentLoaded", () => {
+    filterLuxury('start', document.querySelector('.nav-item.active'));
+});
+</script>
+	
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<section class="alliance-offerings-section">
+    <div class="container">
+        <div class="offerings-header">
+            <span class="sub-tag">OUR OFFERINGS </span>
+            <h2 class="main-title">Comprehensive Business Solutions</h2>
+            <div class="title-divider">
+                <span class="divider-line gray"></span>
+                <span class="divider-line red"></span>
+            </div>
+        </div>
+
+        <nav class="offerings-nav">
+            <button class="nav-tab active" onclick="switchOfferings('start', this)">Start Business [cite: 5]</button>
+            <button class="nav-tab" onclick="switchOfferings('manage', this)">Manage Business [cite: 6]</button>
+            <button class="nav-tab" onclick="switchOfferings('protect', this)">Protect Business [cite: 7]</button>
+        </nav>
+
+        <div id="offerings-grid" class="offerings-grid">
+            </div>
+    </div>
+</section>
+
+<style>
+    /* Section Styles - Deep Navy Background */
+    .alliance-offerings-section {
+        background-color: #050a12; /* Matches deep navy from reference */
+        padding: 80px 5%;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        color: #ffffff;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    /* Header Styles */
+    .offerings-header { text-align: center; margin-bottom: 50px; }
+    .sub-tag { color: #c5a059; font-weight: bold; letter-spacing: 2px; font-size: 14px; }
+    .main-title { font-size: 36px; margin: 15px 0; font-weight: 700; }
+    .title-divider { display: flex; justify-content: center; gap: 5px; }
+    .divider-line { height: 4px; border-radius: 2px; }
+    .divider-line.gray { width: 60px; background: #333; }
+    .divider-line.red { width: 40px; background: #d30a11; }
+
+    /* Navigation Tabs */
+    .offerings-nav { display: flex; justify-content: center; gap: 15px; margin-bottom: 50px; }
+    .nav-tab {
+        background: transparent;
+        border: 1px solid #333;
+        color: #ffffff;
+        padding: 12px 30px;
+        cursor: pointer;
+        font-weight: 600;
+        text-transform: uppercase;
+        transition: 0.3s;
+    }
+    .nav-tab.active { background-color: #d30a11; border-color: #d30a11; }
+
+    /* Light Card Styles - Pop against Dark Background */
+    .offerings-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+    }
+
+    .service-card {
+        background: #ffffff;
+        color: #050a12;
+        padding: 40px 30px;
+        border-radius: 4px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        cursor: pointer;
+    }
+
+    .card-icon {
+        width: 60px; height: 60px;
+        background: #f8f9fa;
+        color: #050a12;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 24px; margin-bottom: 25px;
+        transition: 0.3s;
+    }
+
+    .service-card:hover .card-icon { background: #d30a11; color: #fff; }
+
+    .service-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 15px; }
+    .service-card p { font-size: 15px; color: #555; line-height: 1.6; margin-bottom: 20px; }
+
+    .card-footer {
+        display: flex; justify-content: space-between; align-items: center;
+        border-top: 1px solid #eee; padding-top: 20px; margin-top: auto;
+    }
+
+    .card-price { font-size: 20px; font-weight: 800; }
+    .card-price span { display: block; font-size: 10px; color: #999; text-transform: uppercase; }
+
+    .btn-start {
+        background: transparent; border: 2px solid #0056b3; color: #0056b3;
+        padding: 8px 18px; font-weight: 700; text-decoration: none; font-size: 13px;
+        transition: 0.3s; border-radius: 4px;
+    }
+
+    .service-card:hover .btn-start { background: #0056b3; color: #fff; }
+
+    /* Hidden hover content */
+    .hover-content { 
+        height: 0; opacity: 0; overflow: hidden; 
+        border-top: 1px solid #eee; padding-top: 0;
+    }
+</style>
+
+<script>
+const offeringsData = {
+    start: [
+        { title: "Company Formation [cite: 8]", desc: "Navigate registrations and financial structure for a smooth beginning. [cite: 24]", price: "5000", icon: "fa-building" },
+        { title: "GST Registration [cite: 9]", desc: "Mandatory tax registration for business existence proof. [cite: 69, 107]", price: "500 [cite: 93]", icon: "fa-receipt" },
+        { title: "MSME Registration [cite: 10]", desc: "Unlock subsidies and protection under the MSME Act. [cite: 68]", price: "500 [cite: 92]", icon: "fa-shield-halved" },
+        { title: "Shop Act/Food Licence [cite: 11]", desc: "Essential statutory licenses required for legitimate operations. [cite: 108]", price: "500 [cite: 91]", icon: "fa-utensils" }
+    ],
+    manage: [
+        { title: "Accounting & ITR [cite: 12]", desc: "Expert financial structure management for scalability and growth. [cite: 144]", price: "5000 [cite: 149]", icon: "fa-chart-line" },
+        { title: "RoC Fillings [cite: 14]", desc: "Annual returns and statutory compliance management. [cite: 133]", price: "4000", icon: "fa-file-invoice" },
+        { title: "PF & ESIC Fillings [cite: 15]", desc: "Managing employee benefit compliance and reporting. [cite: 141]", price: "1000 [cite: 142]", icon: "fa-users-gear" },
+        { title: "GST & TDS Fillings [cite: 16]", desc: "Regular compliance and reconciliation management. [cite: 186]", price: "1000", icon: "fa-calculator" }
+    ],
+    protect: [
+        { title: "Audits [cite: 17]", desc: "Independent audits validating financial and operational accuracy. [cite: 171]", price: "9000", icon: "fa-clipboard-check" },
+        { title: "Second Opinion [cite: 18]", desc: "Expert cross-review of tax positions and decisions. [cite: 177]", price: "Consult", icon: "fa-magnifying-glass-chart" },
+        { title: "Mock Drills [cite: 19]", desc: "Simulated audits to face government inspections confidently. [cite: 174]", price: "Consult", icon: "fa-shield-virus" },
+        { title: "Balance Sheets [cite: 20]", desc: "Detecting leakages and strengthening accountability. [cite: 190]", price: "Consult", icon: "fa-briefcase" }
+    ]
+};
+
+function switchOfferings(category, element) {
+    const grid = document.getElementById('offerings-grid');
+    const tabs = document.querySelectorAll('.nav-tab');
+    
+    // Update active tab
+    tabs.forEach(t => t.classList.remove('active'));
+    element.classList.add('active');
+
+    // GSAP animation for grid exit
+    gsap.to(grid, { opacity: 0, y: 20, duration: 0.3, onComplete: () => {
+        grid.innerHTML = '';
+        offeringsData[category].forEach(item => {
+            grid.innerHTML += `
+                <div class="service-card" onmouseenter="cardHover(this, true)" onmouseleave="cardHover(this, false)">
+                    <div class="card-icon"><i class="fa-solid ${item.icon}"></i></div>
+                    <h3>${item.title}</h3>
+                    <p>${item.desc}</p>
+                    <div class="hover-content">
+                        <p style="font-size: 13px; font-weight: 600;">✓ Compliance Focus</p>
+                        <p style="font-size: 13px; font-weight: 600;">✓ Professional Support</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-price">
+                            <span>Professional Fees [cite: 90]</span>
+                            ₹${item.price}
+                        </div>
+                        <a href="#" class="btn-start">GET STARTED</a>
+                    </div>
+                </div>
+            `;
+        });
+        // GSAP animation for grid entrance
+        gsap.to(grid, { opacity: 1, y: 0, duration: 0.4, stagger: 0.1 });
+    }});
+}
+
+function cardHover(element, isEnter) {
+    const extra = element.querySelector('.hover-content');
+    if (isEnter) {
+        gsap.to(extra, { height: 'auto', opacity: 1, paddingTop: 15, duration: 0.3 });
+    } else {
+        gsap.to(extra, { height: 0, opacity: 0, paddingTop: 0, duration: 0.3 });
+    }
+}
+
+// Initial Load
+document.addEventListener("DOMContentLoaded", () => {
+    switchOfferings('start', document.querySelector('.nav-tab.active'));
+});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>
